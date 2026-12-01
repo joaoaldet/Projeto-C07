@@ -8,7 +8,11 @@
 
 ## 1. Tema
 
-**Biblioteca**
+**Sistema de Gerenciamento de Biblioteca**
+
+O tema escolhido consiste na informatização das atividades administrativas de uma biblioteca, abrangendo o gerenciamento do acervo bibliográfico, o cadastro de usuários, autores e editoras, o controle de empréstimos e devoluções e a administração de multas.
+
+A escolha desse tema permite explorar diferentes tipos de relacionamentos entre entidades, regras de integridade referencial e operações de manipulação de dados, aplicando os conceitos estudados na disciplina de Banco de Dados a um contexto prático.
 
 ## 2. Descrição do Projeto
 
