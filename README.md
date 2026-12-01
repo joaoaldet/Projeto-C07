@@ -1,4 +1,4 @@
-# Projeto de Banco de Dados — Biblioteca
+# Sistema de Gerenciamento de Biblioteca — Java e MySQL
 
 ## Integrantes
 
@@ -12,7 +12,7 @@
 
 ## 2. Descrição do Projeto
 
-O projeto consiste no desenvolvimento de um banco de dados relacional MySQL para o gerenciamento de uma biblioteca.
+O projeto consiste no desenvolvimento de um banco de dados relacional MySQL para o gerenciamento de uma biblioteca, integrado a uma aplicação de console em Java por meio de JDBC e Maven. A documentação consolida as três entregas do trabalho prático de C07 — Banco de Dados.
 
 O sistema permite cadastrar usuários, livros, autores e editoras, além de registrar empréstimos, devoluções e multas.
 
@@ -22,7 +22,10 @@ Para garantir a integridade dos dados e facilitar as operações, foram implemen
 
 - `biblioteca.sql` — Script completo de criação do banco, inserção de dados, consultas, usuários, permissões e objetos SQL.
 - `biblioteca.mwb` — Modelo físico do banco de dados desenvolvido no MySQL Workbench.
-- `README.md` — Documentação das implementações e justificativas técnicas.
+- `README.md` — Documentação das implementações, justificativas técnicas e instruções de execução.
+- `pom.xml` — Configuração Maven e dependência MySQL Connector/J.
+- `src/main/java/br/com/biblioteca/` — Código-fonte da aplicação Java.
+- `.gitignore` — Arquivos excluídos do versionamento.
 
 ## 3. Estrutura do Banco de Dados
 
@@ -49,13 +52,13 @@ Esse relacionamento é garantido pela chave estrangeira `id_emprestimo`, definid
 
 **Relacionamento 1:N — Usuário e Empréstimo**
 
-Um usuário pode realizar diversos empréstimos, enquanto cada empréstimo pertence a um único usuário.
+Um usuário pode realizar diversos empréstimos, enquanto cada empréstimo pode estar associado a, no máximo, um usuário.
 
 O relacionamento é estabelecido pela chave estrangeira `id_usuario` na tabela `emprestimo`.
 
 **Relacionamento 1:N — Editora e Livro**
 
-Uma editora pode publicar diversos livros, enquanto cada livro cadastrado possui uma editora associada.
+Uma editora pode publicar diversos livros, enquanto cada livro cadastrado pode estar associado a, no máximo, uma editora.
 
 O relacionamento é estabelecido pela chave estrangeira `id_editora` na tabela `livro`.
 
@@ -318,15 +321,63 @@ O script contém consultas destinadas a verificar:
 
 Também foram incluídos exemplos de testes de falha que podem ser executados separadamente.
 
-## 10. Instruções de Execução
+## 10. Integração Java com MySQL
 
-### Requisitos
+Aplicação de console desenvolvida em Java, utilizando JDBC e Maven para integrar o sistema ao banco de dados MySQL `biblioteca_db`.
 
-- MySQL 8.0 ou superior.
+### 10.1. Funcionalidades
+
+- CRUD para as oito tabelas: `autor`, `editora`, `usuario`, `livro`, `emprestimo`, `autoria_livro`, `item_emprestimo` e `multa`.
+- Busca geral e busca por filtro em todas as entidades.
+- Atualização de registros com filtro por chave primária ou sem filtro, mediante confirmação do usuário.
+- Exclusão sempre protegida por filtro: chave simples ou chave composta nas tabelas associativas.
+- Três consultas JOIN: relacionamento 1:1 (empréstimo/multa), 1:N (usuário/empréstimos) e N:M (livros/autores).
+
+O UPDATE permite escolher entre a atualização com filtro por chave primária (simples ou composta) e a atualização sem filtro, que afeta todos os registros da tabela. Ambas as modalidades exigem confirmação do usuário. O DELETE continua exigindo filtro obrigatoriamente.
+
+### 10.2. Organização do código
+
+| Classe | Responsabilidade |
+|---|---|
+| `Main.java` | Menu interativo, entrada de dados, seleção de entidades e operações. |
+| `ConnectionDAO.java` | Estabelecimento da conexão JDBC com o MySQL. |
+| `BibliotecaDAO.java` | Execução de operações CRUD e consultas JOIN, com validação de tabelas e colunas e uso de `PreparedStatement`. |
+
+### 10.3. Consultas da aplicação
+
+- **1:1:** empréstimos e multas, incluindo informações dos usuários.
+- **1:N:** usuários e seus empréstimos, incluindo usuários sem empréstimos por meio de `LEFT JOIN`. Diferentemente da consulta agregada do script SQL, a aplicação exibe os empréstimos individualmente.
+- **N:M:** livros e autores, por meio de `autoria_livro`, incluindo a editora quando disponível.
+
+### 10.4. Estrutura do repositório
+
+```text
+Projeto-C07/
+├── src/main/java/br/com/biblioteca/
+│   ├── Main.java
+│   ├── ConnectionDAO.java
+│   └── BibliotecaDAO.java
+├── biblioteca.mwb
+├── biblioteca.sql
+├── pom.xml
+├── README.md
+└── .gitignore
+```
+
+## 11. Instruções de Execução
+
+### 11.1. Requisitos e tecnologias
+
+- Java 8 ou superior
+- MySQL 8
+- JDBC (MySQL Connector/J 8.0.33)
+- Maven
+- IntelliJ IDEA
+
 - MySQL Workbench.
-- Usuário MySQL com permissões para criar bancos de dados, usuários e ROLE.
+- Conta MySQL autorizada a criar bancos, usuários e roles para executar o script inicial.
 
-### Procedimento
+### 11.2. Configuração do banco de dados
 
 1. Abrir o MySQL Workbench.
 2. Conectar-se ao servidor MySQL.
@@ -341,10 +392,28 @@ Também foram incluídos exemplos de testes de falha que podem ser executados se
 
 Os testes que provocam erros intencionais devem ser executados separadamente.
 
-## 11. Considerações Finais
+### 11.3. Configuração e execução da aplicação
+
+1. Abra a pasta do projeto no IntelliJ IDEA como projeto Maven.
+2. Configure as credenciais locais em `src/main/java/br/com/biblioteca/ConnectionDAO.java`, nos campos `USUARIO` e `SENHA`. Não publique senhas reais no repositório.
+3. Aguarde o Maven baixar o MySQL Connector/J. Se necessário, utilize **Reload All Maven Projects**.
+4. Execute `Main.java`.
+
+A URL de conexão usa `localhost:3306`, considerando que o MySQL Server está instalado e em execução na mesma máquina. Para executar em outro computador, configure as credenciais e o endereço do servidor daquele ambiente.
+
+### 11.4. Observações de uso
+
+- Os campos de data devem ser informados no formato `AAAA-MM-DD`.
+- Durante a inserção, para campos opcionais, pressione ENTER sem digitar um valor. Exemplo: `data_devolucao` ainda não realizada.
+- Nas tabelas associativas, informe os dois campos que formam a chave primária.
+- O sistema utiliza `PreparedStatement` e valida os nomes de tabelas e colunas permitidos.
+
+## 12. Considerações Finais
 
 O projeto demonstra a implementação de um banco de dados relacional para o gerenciamento de uma biblioteca, contemplando os principais conceitos estudados na disciplina.
 
 Foram aplicados conceitos de modelagem de dados, relacionamentos, integridade referencial, manipulação de registros, consultas complexas, controle de acesso e programação SQL.
+
+A integração com Java permite manipular e consultar os registros por meio de um menu interativo conectado ao MySQL.
 
 As implementações adicionais contribuem para tornar o banco de dados mais consistente, seguro e organizado, facilitando sua manutenção e utilização.
